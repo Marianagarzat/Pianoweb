@@ -13,668 +13,979 @@
 <body>
 
     <button id="cinematic-button">
-    ◉ CINEMATIC
-</button>
-
-<button id="customize-button">
-    <span class="gear">⚙</span>
-    CUSTOMIZE
-</button>
-
-<div id="world-background">
-
-    <!-- STORM -->
-    <div id="storm-world" class="world-layer">
-
-        <video
-            class="storm-video"
-            autoplay
-            muted
-            loop
-            playsinline
-        >
-            <source src="videos/storm.mp4" type="video/mp4">
-        </video>
-
-        <div class="storm-darkness"></div>
-        <div class="storm-light"></div>
-
-    </div>
-
-
-    <!-- CHARACTER -->
-    <div id="character-world" class="world-layer">
-
-        <div class="character-image"></div>
-
-        <div class="character-darkness"></div>
-
-        <div class="character-tears">
-            <div class="character-tear tear-left"></div>
-            <div class="character-tear tear-right"></div>
-        </div>
-
-    </div>
-
-</div>
-
-<main>
-
-    <header class="hero">
-
-        <div class="title-row">
-            <span class="title-line"></span>
-
-            <h1>VIRTUAL PIANO</h1>
-
-            <span class="title-line"></span>
-        </div>
-
-        <p class="subtitle">
-           
-        </p>
-
-        <div id="note-display">
-            Press a key
-        </div>
-
-        <button id="toggle-chords">
-    HIDE CHORDS
-</button>
-
-      
-
-    </header>
-
-
-<div class="piano-scene">
-
-    <!-- IMMERSIVE BACKGROUNDS -->
-    <div id="immersive-background">
-
-        <div class="background-mode-layer active" data-bg-layer="classic"></div>
-
-        <div class="background-mode-layer" data-bg-layer="character">
-            <div class="character-placeholder"></div>
-            <div class="neon-tear tear-left"></div>
-            <div class="neon-tear tear-right"></div>
-        </div>
-
-
-        <div class="background-mode-layer" data-bg-layer="dream">
-            <div class="dream-moon"></div>
-            <div class="dream-stars"></div>
-        </div>
-
-        <div class="background-mode-layer" data-bg-layer="city"></div>
-
-        <div class="background-mode-layer" data-bg-layer="nature"></div>
-
-    </div>
-
-    <div id="note-particles"></div>
-
-     <div class="piano-body">
-
-<div class="piano-mini-controls">
-
-    <div class="mini-control piano-font-control">
-    <span class="mini-label">PIANO</span>
-
-    <select id="piano-font">
-        <option value="1">FONT 1</option>
-        <option value="2">FONT 2</option>
-    </select>
-</div>
-
-    <div class="mini-control">
-        <span class="mini-label">TRANSPOSE</span>
-
-        <div class="mini-buttons">
-            <button id="transpose-down">−</button>
-            <span id="transpose-value">0</span>
-            <button id="transpose-up">+</button>
-        </div>
-    </div>
-
-    <div class="mini-control velocity-control">
-    <span class="mini-label">VELOCITY</span>
-
-    <div class="velocity-row">
-        <input
-            type="range"
-            id="velocity-slider"
-            min="1"
-            max="127"
-            value="90"
-        >
-
-        <span id="velocity-value">90</span>
-    </div>
-</div>
-
-    <div class="mini-control">
-        <span class="mini-label">VOLUME</span>
-
-        <div class="mini-buttons">
-            <button id="volume-down">−</button>
-            <span id="volume-value">80%</span>
-            <button id="volume-up">+</button>
-        </div>
-    </div>
-
-</div>
-
-    <button id="sustain-button" class="sustain-on" title="Sustain pedal">
-     <img src="images/pedal.png" alt="">
+        ◉ CINEMATIC
     </button>
 
-    <div class="piano-top"></div>
-
-            <div class="gold-strip"></div>
-
-            <div class="keyboard-bed">
-
-                <div class="piano" id="piano"></div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</main>
-
-<!-- =====================================
-     CUSTOMIZE
-===================================== -->
-
-<div id="customize-overlay"></div>
-
-<aside id="customize-panel">
-
-    <!-- PERFORMANCE -->
-
-<section class="customize-section">
-
-    <span class="section-title">PERFORMANCE</span>
-
-    <div class="performance-options">
-
-        <button class="performance-option active"
-                data-performance="notes">
-            NOTE NAMES
-        </button>
-
-        <button class="performance-option"
-                data-performance="bars">
-            LIGHT BARS
-        </button>
-
-        <button class="performance-option"
-                data-performance="glow">
-            GLOW ONLY
-        </button>
-
-        <button class="performance-option"
-                data-performance="hybrid">
-            HYBRID
-        </button>
-
-        <button class="performance-option"
-                data-performance="off">
-            OFF
-        </button>
-
-    </div>
-
-    <div id="bar-settings"
-         class="performance-settings hidden">
-
-        <div class="custom-slider">
-
-            <div>
-                <label>Trail Length</label>
-                <span id="trail-length-value">100%</span>
-            </div>
-
-            <input id="trail-length-slider"
-                   type="range"
-                   min="30"
-                   max="250"
-                   value="100">
-
-        </div>
-
-        <div class="custom-slider">
-
-            <div>
-                <label>Bar Glow</label>
-                <span id="bar-glow-value">100%</span>
-            </div>
-
-            <input id="bar-glow-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-
-        </div>
-
-    </div>
-
-</section>
-
-    <div class="customize-header">
-
-        <div>
-            <span class="customize-eyebrow">APPEARANCE</span>
-            <h2>Customize</h2>
-        </div>
-
-        <button id="close-customize">×</button>
-
-    </div>
-
-    <!-- BACKGROUND WORLD -->
-
-<section class="customize-section">
-
-    <span class="section-title">
-        BACKGROUND MODE
-    </span>
-
-    <div class="background-mode-grid">
-
-        <button class="background-mode-button active"
-                data-background="classic">
-            CLASSIC
-        </button>
-
-        <button class="background-mode-button"
-                data-background="character">
-            CHARACTER
-        </button>
-
-        <button class="background-mode-button"
-                data-background="storm">
-            STORM
-        </button>
-
-        <button class="background-mode-button"
-                data-background="dream">
-            DREAM
-        </button>
-
-        <button class="background-mode-button"
-                data-background="city">
-            CITY
-        </button>
-
-        <button class="background-mode-button"
-                data-background="nature">
-            NATURE
-        </button>
-
-    </div>
-
-</section>
-
-    <!-- PRESETS -->
-
-    <section class="customize-section">
-
-        <span class="section-title">PRESETS</span>
-
-        <div class="preset-grid">
-
-            <button class="preset-button active"
-                    data-preset="original">
-                ORIGINAL
-            </button>
-
-            <button class="preset-button"
-                    data-preset="bw">
-                B&W
-            </button>
-
-            <button class="preset-button"
-                    data-preset="midnight">
-                MIDNIGHT
-            </button>
-
-            <button class="preset-button"
-                    data-preset="ice">
-                ICE
-            </button>
-
-            <button class="preset-button"
-                    data-preset="neon">
-                NEON
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <!-- COLORS -->
-
-    <section class="customize-section">
-
-        <span class="section-title">COLORS</span>
-
-        <div class="color-list">
-
-            <label>
-                <span>Accent</span>
-                <input type="color"
-                       id="accent-color"
-                       value="#e9bd67">
-            </label>
-
-            <label>
-                <span>Background</span>
-                <input type="color"
-                       id="background-color"
-                       value="#080706">
-            </label>
-
-            <label>
-                <span>Piano</span>
-                <input type="color"
-                       id="piano-color"
-                       value="#15110d">
-            </label>
-
-            <label>
-                <span>White Keys</span>
-                <input type="color"
-                       id="white-key-color"
-                       value="#eee9df">
-            </label>
-
-            <label>
-                <span>Black Keys</span>
-                <input type="color"
-                       id="black-key-color"
-                       value="#080808">
-            </label>
-
-            <label>
-                <span>Key Press</span>
-                <input type="color"
-                       id="key-press-color"
-                       value="#f1bd59">
-            </label>
-
-            <label>
-                <span>Particles</span>
-                <input type="color"
-                       id="particle-color"
-                       value="#e9bd67">
-            </label>
-
-            <label>
-                <span>Text</span>
-                <input type="color"
-                       id="text-color"
-                       value="#e8dfcf">
-            </label>
-
-        </div>
-
-    </section>
-
-
-    <!-- LIGHTING -->
-
-    <section class="customize-section">
-
-        <span class="section-title">LIGHTING</span>
-
-        <div class="custom-slider"
-             data-setting="bloom">
-            <div>
-                <label>Bloom</label>
-                <span id="bloom-value">100%</span>
-            </div>
-
-            <input id="bloom-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Key Glow</label>
-                <span id="key-glow-value">100%</span>
-            </div>
-
-            <input id="key-glow-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Background Glow</label>
-                <span id="background-glow-value">100%</span>
-            </div>
-
-            <input id="background-glow-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Piano Reflection</label>
-                <span id="reflection-value">100%</span>
-            </div>
-
-            <input id="reflection-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Brightness</label>
-                <span id="brightness-value">100%</span>
-            </div>
-
-            <input id="brightness-slider"
-                   type="range"
-                   min="50"
-                   max="150"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Warmth</label>
-                <span id="warmth-value">100%</span>
-            </div>
-
-            <input id="warmth-slider"
-                   type="range"
-                   min="0"
-                   max="100"
-                   value="100">
-        </div>
-
-    </section>
-
-
-    <!-- KEYS -->
-
-    <section class="customize-section">
-
-        <span class="section-title">PIANO KEYS</span>
-
-        <div class="custom-slider">
-            <div>
-                <label>Key Brightness</label>
-                <span id="key-brightness-value">100%</span>
-            </div>
-
-            <input id="key-brightness-slider"
-                   type="range"
-                   min="50"
-                   max="150"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Key Contrast</label>
-                <span id="key-contrast-value">100%</span>
-            </div>
-
-            <input id="key-contrast-slider"
-                   type="range"
-                   min="50"
-                   max="150"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Key Shadow</label>
-                <span id="key-shadow-value">100%</span>
-            </div>
-
-            <input id="key-shadow-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Black Key Shine</label>
-                <span id="black-shine-value">100%</span>
-            </div>
-
-            <input id="black-shine-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-    </section>
-
-
-    <!-- EFFECTS -->
-
-    <section class="customize-section">
-
-        <span class="section-title">EFFECTS</span>
-
-        <div class="custom-slider">
-            <div>
-                <label>Particles</label>
-                <span id="particles-value">100%</span>
-            </div>
-
-            <input id="particles-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Particle Glow</label>
-                <span id="particle-glow-value">100%</span>
-            </div>
-
-            <input id="particle-glow-slider"
-                   type="range"
-                   min="0"
-                   max="200"
-                   value="100">
-        </div>
-
-
-        <div class="custom-slider">
-            <div>
-                <label>Particle Size</label>
-                <span id="particle-size-value">100%</span>
-            </div>
-
-            <input id="particle-size-slider"
-                   type="range"
-                   min="40"
-                   max="200"
-                   value="100">
-        </div>
-
-    </section>
-
-
-    <!-- FINISH -->
-
-    <section class="customize-section">
-
-        <span class="section-title">PIANO FINISH</span>
-
-        <div class="finish-options">
-
-            <button class="finish-option active"
-                    data-finish="glossy">
-                GLOSSY
-            </button>
-
-            <button class="finish-option"
-                    data-finish="matte">
-                MATTE
-            </button>
-
-            <button class="finish-option"
-                    data-finish="wood">
-                WOOD
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <button id="reset-customize">
-        RESET APPEARANCE
+    <button id="customize-button">
+        <span class="gear">⚙</span>
+        CUSTOMIZE
     </button>
 
-</aside>
+    <div id="world-background">
 
-<script src="script.js"></script>
+        <div id="storm-world" class="world-layer">
 
+            <video
+                class="storm-video"
+                autoplay
+                muted
+                loop
+                playsinline
+            >
+                <source src="videos/storm.mp4" type="video/mp4">
+            </video>
 
+            <div class="storm-darkness"></div>
+            <div class="storm-light"></div>
 
+        </div>
+
+        <div id="character-world" class="world-layer">
+
+            <div class="character-image"></div>
+            <div class="character-darkness"></div>
+
+            <div class="character-tears">
+                <div class="character-tear tear-left"></div>
+                <div class="character-tear tear-right"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <button 
+        id="sheets-button"
+        type="button"
+        aria-controls="sheets-panel"
+        aria-expanded="false"
+    >
+        ♫ SHEETS
+    </button>
+
+    <section id="sheets-panel" aria-label="My sheets" hidden>
+
+        <div class="sheets-header">
+
+            <div class="sheets-heading">
+                <span>MY SHEETS</span>
+
+                <select 
+                    id="sheet-select"
+                    aria-label="Choose a sheet"
+                ></select>
+            </div>
+
+            <div class="sheets-actions">
+
+                <button id="sheet-new" type="button">
+                    + New
+                </button>
+
+                <button id="sheet-edit" type="button">
+                    Edit
+                </button>
+
+                <button id="sheet-delete" type="button">
+                    Delete
+                </button>
+
+                <button 
+                    id="sheets-close"
+                    type="button"
+                    aria-label="Close sheets"
+                >
+                    ×
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="sheet-editor" hidden>
+
+            <input 
+                id="sheet-title"
+                type="text"
+                maxlength="120"
+                placeholder="Song name"
+                aria-label="Song name"
+            >
+
+            <textarea 
+                id="sheet-text"
+                spellcheck="false"
+                placeholder="Paste your virtual piano sheet here..."
+                aria-label="Sheet text"
+            ></textarea>
+
+            <div class="sheets-edit-footer">
+
+                <span>
+                    Changes save automatically on this device.
+                </span>
+
+                <button id="sheet-save" type="button">
+                    Save & play
+                </button>
+
+            </div>
+
+        </div>
+
+        <pre 
+            id="sheet-reader"
+            aria-label="Current sheet"
+        ></pre>
+
+        <div class="sheets-footer" id="sheets-play-tools">
+
+            <div class="sheets-font-controls">
+
+                <button 
+                    id="sheet-font-down"
+                    type="button"
+                    aria-label="Decrease text size"
+                >
+                    A−
+                </button>
+
+                <span id="sheet-font-value">18px</span>
+
+                <button 
+                    id="sheet-font-up"
+                    type="button"
+                    aria-label="Increase text size"
+                >
+                    A+
+                </button>
+
+            </div>
+
+            <div class="sheets-scroll-controls">
+
+                <button 
+                    id="sheet-scroll"
+                    type="button"
+                    aria-pressed="false"
+                >
+                    ▶ Auto-scroll
+                </button>
+
+                <label for="sheet-speed">Speed</label>
+
+                <input 
+                    id="sheet-speed"
+                    type="range"
+                    min="5"
+                    max="100"
+                    value="25"
+                    aria-label="Scroll speed"
+                >
+
+                <button id="sheet-top" type="button">
+                    ↑ Top
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="sheet-status" role="status"></div>
+
+    </section>
+
+    <main>
+
+        <header class="hero">
+
+            <div class="title-row">
+
+                <span class="title-line"></span>
+
+                <h1>VIRTUAL PIANO</h1>
+
+                <span class="title-line"></span>
+
+            </div>
+
+            <p class="subtitle"></p>
+
+            <div id="note-display">
+                Press a key
+            </div>
+
+            <button id="toggle-chords">
+                HIDE CHORDS
+            </button>
+
+        </header>
+
+        <div class="piano-scene">
+
+            <div id="immersive-background">
+
+                <div 
+                    class="background-mode-layer active"
+                    data-bg-layer="classic"
+                ></div>
+
+                <div
+                    class="background-mode-layer"
+                    data-bg-layer="character"
+                >
+                    <div class="character-placeholder"></div>
+                    <div class="neon-tear tear-left"></div>
+                    <div class="neon-tear tear-right"></div>
+                </div>
+
+                <div 
+                    class="background-mode-layer"
+                    data-bg-layer="dream"
+                >
+                    <div class="dream-moon"></div>
+                    <div class="dream-stars"></div>
+                </div>
+
+                <div
+                    class="background-mode-layer"
+                    data-bg-layer="city"
+                ></div>
+
+                <div 
+                    class="background-mode-layer"
+                    data-bg-layer="nature"
+                ></div>
+
+            </div>
+
+            <div id="note-particles"></div>
+
+            <div class="piano-body">
+
+                <div class="piano-mini-controls">
+
+                    <div class="mini-control piano-font-control">
+
+                        <span class="mini-label">PIANO</span>
+
+                        <select id="piano-font">
+
+                            <option value="1">
+                                FONT 1
+                            </option>
+
+                            <option value="2">
+                                FONT 2
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mini-control">
+
+                        <span class="mini-label">
+                            TRANSPOSE
+                        </span>
+
+                        <div class="mini-buttons">
+
+                            <button id="transpose-down">
+                                −
+                            </button>
+
+                            <span id="transpose-value">0</span>
+
+                            <button id="transpose-up">
+                                +
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mini-control velocity-control">
+
+                        <span class="mini-label">
+                            VELOCITY
+                        </span>
+
+                        <div class="velocity-row">
+
+                            <input
+                                type="range"
+                                id="velocity-slider"
+                                min="1"
+                                max="127"
+                                value="90"
+                            >
+
+                            <span id="velocity-value">
+                                90
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mini-control">
+
+                        <span class="mini-label">
+                            VOLUME
+                        </span>
+
+                        <div class="mini-buttons">
+
+                            <button id="volume-down">
+                                −
+                            </button>
+
+                            <span id="volume-value">
+                                80%
+                            </span>
+
+                            <button id="volume-up">
+                                +
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button 
+                    id="sustain-button"
+                    class="sustain-on"
+                    title="Sustain pedal"
+                >
+                    <img src="images/pedal.png" alt="">
+                </button>
+
+                <div class="piano-top"></div>
+
+                <div class="gold-strip"></div>
+
+                <div class="keyboard-bed">
+
+                    <div class="piano" id="piano"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <div id="customize-overlay"></div>
+
+    <aside id="customize-panel">
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                PERFORMANCE
+            </span>
+
+            <div class="performance-options">
+
+                <button
+                    class="performance-option active"
+                    data-performance="notes"
+                >
+                    NOTE NAMES
+                </button>
+
+                <button
+                    class="performance-option"
+                    data-performance="bars"
+                >
+                    LIGHT BARS
+                </button>
+
+                <button
+                    class="performance-option"
+                    data-performance="glow"
+                >
+                    GLOW ONLY
+                </button>
+
+                <button
+                    class="performance-option"
+                    data-performance="hybrid"
+                >
+                    HYBRID
+                </button>
+
+                <button
+                    class="performance-option"
+                    data-performance="off"
+                >
+                    OFF
+                </button>
+
+            </div>
+
+            <div 
+                id="bar-settings"
+                class="performance-settings hidden"
+            >
+
+                <div class="custom-slider">
+
+                    <div>
+                        <label>Trail Length</label>
+                        <span id="trail-length-value">
+                            100%
+                        </span>
+                    </div>
+
+                    <input 
+                        id="trail-length-slider"
+                        type="range"
+                        min="30"
+                        max="250"
+                        value="100"
+                    >
+
+                </div>
+
+                <div class="custom-slider">
+
+                    <div>
+                        <label>Bar Glow</label>
+                        <span id="bar-glow-value">
+                            100%
+                        </span>
+                    </div>
+
+                    <input 
+                        id="bar-glow-slider"
+                        type="range"
+                        min="0"
+                        max="200"
+                        value="100"
+                    >
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="customize-header">
+
+            <div>
+
+                <span class="customize-eyebrow">
+                    APPEARANCE
+                </span>
+
+                <h2>Customize</h2>
+
+            </div>
+
+            <button id="close-customize">
+                ×
+            </button>
+
+        </div>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                BACKGROUND MODE
+            </span>
+
+            <div class="background-mode-grid">
+
+                <button
+                    class="background-mode-button active"
+                    data-background="classic"
+                >
+                    CLASSIC
+                </button>
+
+                <button
+                    class="background-mode-button"
+                    data-background="character"
+                >
+                    CHARACTER
+                </button>
+
+                <button
+                    class="background-mode-button"
+                    data-background="storm"
+                >
+                    STORM
+                </button>
+
+                <button
+                    class="background-mode-button"
+                    data-background="dream"
+                >
+                    DREAM
+                </button>
+
+                <button
+                    class="background-mode-button"
+                    data-background="city"
+                >
+                    CITY
+                </button>
+
+                <button
+                    class="background-mode-button"
+                    data-background="nature"
+                >
+                    NATURE
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                PRESETS
+            </span>
+
+            <div class="preset-grid">
+
+                <button
+                    class="preset-button active"
+                    data-preset="original"
+                >
+                    ORIGINAL
+                </button>
+
+                <button
+                    class="preset-button"
+                    data-preset="bw"
+                >
+                    B&W
+                </button>
+
+                <button
+                    class="preset-button"
+                    data-preset="midnight"
+                >
+                    MIDNIGHT
+                </button>
+
+                <button
+                    class="preset-button"
+                    data-preset="ice"
+                >
+                    ICE
+                </button>
+
+                <button
+                    class="preset-button"
+                    data-preset="neon"
+                >
+                    NEON
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                COLORS
+            </span>
+
+            <div class="color-list">
+
+                <label>
+                    <span>Accent</span>
+
+                    <input
+                        type="color"
+                        id="accent-color"
+                        value="#e9bd67"
+                    >
+                </label>
+
+                <label>
+                    <span>Background</span>
+
+                    <input
+                        type="color"
+                        id="background-color"
+                        value="#080706"
+                    >
+                </label>
+
+                <label>
+                    <span>Piano</span>
+
+                    <input
+                        type="color"
+                        id="piano-color"
+                        value="#15110d"
+                    >
+                </label>
+
+                <label>
+                    <span>White Keys</span>
+
+                    <input
+                        type="color"
+                        id="white-key-color"
+                        value="#eee9df"
+                    >
+                </label>
+
+                <label>
+                    <span>Black Keys</span>
+
+                    <input
+                        type="color"
+                        id="black-key-color"
+                        value="#080808"
+                    >
+                </label>
+
+                <label>
+                    <span>Key Press</span>
+
+                    <input
+                        type="color"
+                        id="key-press-color"
+                        value="#f1bd59"
+                    >
+                </label>
+
+                <label>
+                    <span>Particles</span>
+
+                    <input
+                        type="color"
+                        id="particle-color"
+                        value="#e9bd67"
+                    >
+                </label>
+
+                <label>
+                    <span>Text</span>
+
+                    <input
+                        type="color"
+                        id="text-color"
+                        value="#e8dfcf"
+                    >
+                </label>
+
+            </div>
+
+        </section>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                LIGHTING
+            </span>
+
+            <div class="custom-slider" data-setting="bloom">
+
+                <div>
+                    <label>Bloom</label>
+                    <span id="bloom-value">100%</span>
+                </div>
+
+                <input
+                    id="bloom-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Key Glow</label>
+                    <span id="key-glow-value">100%</span>
+                </div>
+
+                <input
+                    id="key-glow-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Background Glow</label>
+                    <span id="background-glow-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="background-glow-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Piano Reflection</label>
+                    <span id="reflection-value">100%</span>
+                </div>
+
+                <input
+                    id="reflection-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Brightness</label>
+                    <span id="brightness-value">100%</span>
+                </div>
+
+                <input
+                    id="brightness-slider"
+                    type="range"
+                    min="50"
+                    max="150"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Warmth</label>
+                    <span id="warmth-value">100%</span>
+                </div>
+
+                <input
+                    id="warmth-slider"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="100"
+                >
+
+            </div>
+
+        </section>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                PIANO KEYS
+            </span>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Key Brightness</label>
+                    <span id="key-brightness-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="key-brightness-slider"
+                    type="range"
+                    min="50"
+                    max="150"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Key Contrast</label>
+                    <span id="key-contrast-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="key-contrast-slider"
+                    type="range"
+                    min="50"
+                    max="150"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Key Shadow</label>
+                    <span id="key-shadow-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="key-shadow-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Black Key Shine</label>
+                    <span id="black-shine-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="black-shine-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+        </section>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                EFFECTS
+            </span>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Particles</label>
+                    <span id="particles-value">100%</span>
+                </div>
+
+                <input
+                    id="particles-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Particle Glow</label>
+                    <span id="particle-glow-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="particle-glow-slider"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+            <div class="custom-slider">
+
+                <div>
+                    <label>Particle Size</label>
+                    <span id="particle-size-value">
+                        100%
+                    </span>
+                </div>
+
+                <input
+                    id="particle-size-slider"
+                    type="range"
+                    min="40"
+                    max="200"
+                    value="100"
+                >
+
+            </div>
+
+        </section>
+
+        <section class="customize-section">
+
+            <span class="section-title">
+                PIANO FINISH
+            </span>
+
+            <div class="finish-options">
+
+                <button
+                    class="finish-option active"
+                    data-finish="glossy"
+                >
+                    GLOSSY
+                </button>
+
+                <button
+                    class="finish-option"
+                    data-finish="matte"
+                >
+                    MATTE
+                </button>
+
+                <button
+                    class="finish-option"
+                    data-finish="wood"
+                >
+                    WOOD
+                </button>
+
+            </div>
+
+        </section>
+
+        <button id="reset-customize">
+            RESET APPEARANCE
+        </button>
+
+    </aside>
+
+    <script src="script.js"></script>
 
 </body>
-
-
 
 </html>

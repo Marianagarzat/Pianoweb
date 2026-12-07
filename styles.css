@@ -7,21 +7,23 @@
        COLORS
     ========================= */
 
---accent-color: #e9bd67;
+    --accent-color: #e9bd67;
 
---background-color: #080706;
+    --background-color: #080706;
 
---piano-color: #15110d;
+    --piano-color: #15110d;
 
---white-key-color: #eee9df;
+    --white-key-color: #eee9df;
 
---black-key-color: #080808;
+    --black-key-color: #080808;
 
---key-press-color: #f1bd59;
+    --key-press-color: #f1bd59;
 
---particle-color: #e9bd67;
+    --particle-color: #e9bd67;
 
---text-color: #e8dfcf;
+    --text-color: #e8dfcf;
+
+
     /* =========================
        LIGHTING
     ========================= */
@@ -5279,4 +5281,151 @@ body:not(.cinematic) .piano-scene {
     font-size: 8px;
     color: rgba(255,255,255,.55);
     text-align: center;
+}
+
+#sheets-button {
+    position: fixed;
+    top: 22px;
+    left: 24px;
+    z-index: 9997;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 32%, transparent);
+    border-radius: 999px;
+    padding: 9px 14px;
+    color: var(--accent-color);
+    background: rgba(0,0,0,.38);
+    backdrop-filter: blur(8px);
+    font: 10px Arial, sans-serif;
+    letter-spacing: 1.8px;
+    cursor: pointer;
+}
+
+#sheets-button:hover,
+#sheets-button[aria-expanded="true"] {
+    border-color: var(--accent-color);
+    color: var(--text-color);
+}
+
+#sheets-panel[hidden], #sheets-panel [hidden] {
+    display: none !important;
+}
+
+#sheets-panel {
+    position: fixed;
+    top: clamp(100px, 19vh, 175px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9997;
+    width: min(850px, calc(100vw - 36px));
+    max-height: min(55vh, 440px);
+    overflow: auto;
+    padding: 13px 16px 10px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 28%, transparent);
+    color: var(--text-color);
+    background: color-mix(in srgb, var(--background-color) 92%, transparent);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    font: 12px Arial, sans-serif;
+}
+
+body.cinematic #sheets-panel {
+    top: 70px;
+}
+
+.sheets-header, .sheets-heading, .sheets-actions, .sheets-footer,
+.sheets-font-controls, .sheets-scroll-controls, .sheets-edit-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.sheets-header, .sheets-footer, .sheets-edit-footer {
+    justify-content: space-between;
+}
+
+.sheets-header { margin-bottom: 10px; }
+.sheets-heading { flex: 1; min-width: 0; }
+.sheets-heading > span { font-size: 10px; letter-spacing: 2px; color: var(--accent-color); }
+.sheets-footer { margin-top: 10px; }
+.sheets-edit-footer { margin-top: 8px; }
+.sheets-edit-footer > span { opacity: .55; font-size: 11px; }
+
+#sheets-panel button, #sheets-panel select, #sheet-title {
+    font: inherit;
+    color: var(--text-color);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 6px;
+    background: rgba(255,255,255,.055);
+    padding: 6px 9px;
+}
+
+#sheets-panel button { cursor: pointer; }
+#sheets-panel button:hover, #sheets-panel button:focus-visible {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+#sheet-select { max-width: min(260px, 100%); min-width: 0; }
+#sheet-select option { background: var(--background-color); color: var(--text-color); }
+#sheet-save, #sheet-scroll[aria-pressed="true"] {
+    color: var(--accent-color) !important;
+    border-color: var(--accent-color) !important;
+}
+#sheets-close { font-size: 17px !important; line-height: 1; }
+#sheet-title { width: 100%; margin-bottom: 8px; }
+
+#sheet-reader, #sheet-text {
+    width: 100%;
+    height: clamp(100px, 24vh, 220px);
+    overflow: auto;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 7px;
+    background: rgba(0,0,0,.28);
+    color: var(--text-color);
+    font-family: Consolas, Monaco, monospace;
+    font-size: 18px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: left;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
+}
+
+#sheet-text { display: block; resize: vertical; max-height: 30vh; }
+#sheet-text:focus, #sheet-title:focus { outline: 1px solid var(--accent-color); }
+#sheet-speed { width: 82px; accent-color: var(--accent-color); }
+#sheet-font-value, .sheets-scroll-controls label { font-size: 11px; opacity: .65; }
+#sheet-status:not(:empty) { margin-top: 8px; color: var(--accent-color); }
+
+@media (max-width: 600px) {
+    #sheets-button { left: 12px; }
+    #sheets-panel { top: 110px; width: calc(100vw - 20px); padding: 10px; max-height: 58vh; }
+    #sheet-reader, #sheet-text { height: 20vh; }
+    .sheets-heading, .sheets-actions { flex-basis: 100%; }
+}
+
+
+body:not(.cinematic).sheets-open .piano-scene {
+    position: fixed;
+    left: 0;
+    bottom: 12px;
+    width: 100%;
+    min-height: 0;
+    margin-top: 0;
+    padding: 0 12px;
+}
+
+@media (max-height: 720px) {
+    #sheets-panel {
+        top: 90px;
+        max-height: max(115px, calc(100vh - 400px));
+    }
+    body.cinematic #sheets-panel {
+        top: 60px;
+        max-height: max(115px, calc(100vh - 365px));
+    }
 }

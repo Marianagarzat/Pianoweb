@@ -657,24 +657,12 @@ const soundFiles = {
 
 let pianoFont = 1;
 function getSoundFile(note) {
-    const normalFile = soundFiles[note];
-
-    if (!normalFile) {
-        return null;
-    }
-
-    const fileName = normalFile.split("/").pop();
-    const noteName = fileName.replace(".wav", "");
-
-    const velocity =
-        noteVelocity <= 63 ? "soft" : "hard";
-
-    if (pianoFont === 1) {
-        return "sounds/" + noteName + velocity + ".wav";
-    }
-
-    return "sounds/Font2" + noteName + velocity + ".wav";
+    const noteName = note.replace("#", "s");
+    const velocity = noteVelocity <= 63 ? "soft" : "hard";
+    const prefix = pianoFont === 2 ? "Font2" : "";
+    return "sounds/" + prefix + noteName + velocity + ".wav";
 }
+
 
 const pianoFontSelect =
     document.getElementById("piano-font");
@@ -842,7 +830,10 @@ audio.volume =
     pressedVoices[keyboardCode] = voice;
 
 
-    audio.play();
+    audio.play().catch(function(error) {
+        console.error("Audio:", audio.src, error);
+        removeVoice(voice);
+    });
 
 
     // Clean it up when the WAV naturally finishes
@@ -1511,6 +1502,11 @@ function createPerformanceEffect(note) {
 document.addEventListener(
     "keydown",
     function(event) {
+        if (event.target instanceof Element &&
+            event.target.closest("#sheets-panel input, #sheets-panel textarea, #sheets-panel select, [contenteditable='true']")) {
+            return;
+        }
+
 
 
         /* SPACE = TEMPORARY INVERSION */
@@ -1581,14 +1577,9 @@ document.addEventListener(
 
 
       
+playSound(note, event.code);
 lightKey(note);
-
 createPerformanceEffect(note);
-
-playSound(
-    note,
-    event.code
-);
 
     }
 );
@@ -1596,6 +1587,13 @@ playSound(
 document.addEventListener(
     "keyup",
     function(event) {
+        if (event.target instanceof Element &&
+            event.target.closest("#sheets-panel input, #sheets-panel textarea, #sheets-panel select, [contenteditable='true']") &&
+            !pressedVoices[event.code] &&
+            !(event.code === "Space" && spaceHeld)) {
+            return;
+        }
+
 
 
 
@@ -2700,3 +2698,308 @@ toggleChordsButton.addEventListener("click", function () {
         toggleChordsButton.textContent = "HIDE CHORDS";
     }
 });
+
+(function() {
+    const panel = document.getElementById("sheets-panel");
+    const toggle = document.getElementById("sheets-button");
+    const select = document.getElementById("sheet-select");
+    const editor = document.getElementById("sheet-editor");
+    const title = document.getElementById("sheet-title");
+    const text = document.getElementById("sheet-text");
+    const reader = document.getElementById("sheet-reader");
+    const tools = document.getElementById("sheets-play-tools");
+    const edit = document.getElementById("sheet-edit");
+    const status = document.getElementById("sheet-status");
+    const scrollButton = document.getElementById("sheet-scroll");
+    const speed = document.getElementById("sheet-speed");
+    const fontValue = document.getElementById("sheet-font-value");
+    const storageKey = "pianowbSheetsV1";
+    let sheets = [];
+    let activeId = null;
+    let fontSize = 18;
+    let scrolling = false;
+    let frame = 0;
+    let lastTime = 0;
+    let remainder = 0;
+
+    function makeSheet() {
+        return { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: "", text: "" };
+    }
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (saved) {
+            sheets = Array.isArray(saved.sheets) ? saved.sheets.filter(function(sheet) {
+                return sheet && typeof sheet.id === "string" && typeof sheet.title === "string" && typeof sheet.text === "string";
+            }) : [];
+            activeId = saved.activeId;
+            fontSize = Math.max(12, Math.min(36, Number(saved.fontSize) || 18));
+            speed.value = Math.max(5, Math.min(100, Number(saved.speed) || 25));
+        }
+    } catch (error) {
+        console.warn("Could not load sheets:", error);
+    }
+
+    if (!sheets.length) sheets.push(makeSheet());
+    if (!sheets.some(function(sheet) { return sheet.id === activeId; })) activeId = sheets[0].id;
+
+    function current() {
+        return sheets.find(function(sheet) { return sheet.id === activeId; });
+    }
+
+    function save() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({ sheets, activeId, fontSize, speed: Number(speed.value) }));
+            status.textContent = "";
+        } catch (error) {
+            status.textContent = "Storage unavailable or full. Copy your sheet before closing.";
+        }
+    }
+
+    function refreshSelect() {
+        select.replaceChildren();
+        sheets.forEach(function(sheet) {
+            const option = document.createElement("option");
+            option.value = sheet.id;
+            option.textContent = sheet.title.trim() || "Untitled sheet";
+            select.appendChild(option);
+        });
+        select.value = activeId;
+    }
+
+    function setFont() {
+        reader.style.fontSize = fontSize + "px";
+        text.style.fontSize = fontSize + "px";
+        fontValue.textContent = fontSize + "px";
+    }
+
+    function stopScroll() {
+        scrolling = false;
+        cancelAnimationFrame(frame);
+        scrollButton.textContent = "▶ Auto-scroll";
+        scrollButton.setAttribute("aria-pressed", "false");
+        lastTime = 0;
+        remainder = 0;
+    }
+
+    function tick(now) {
+        if (!scrolling) return;
+        if (lastTime) {
+            remainder += Math.min((now - lastTime) / 1000, 0.1) * Number(speed.value);
+            const step = Math.floor(remainder);
+            if (step) {
+                reader.scrollTop += step;
+                remainder -= step;
+            }
+        }
+        lastTime = now;
+        if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1) {
+            stopScroll();
+            return;
+        }
+        frame = requestAnimationFrame(tick);
+    }
+
+    function setEditing(value) {
+        stopScroll();
+        editor.hidden = !value;
+        reader.hidden = value;
+        tools.hidden = value;
+        edit.textContent = value ? "Done" : "Edit";
+        if (value) {
+            text.focus();
+        } else {
+            reader.textContent = current().text || "Your sheet is empty. Click Edit to paste notes.";
+            reader.scrollTop = 0;
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        }
+    }
+
+    function loadSheet() {
+        const sheet = current();
+        title.value = sheet.title;
+        text.value = sheet.text;
+        refreshSelect();
+        setEditing(!sheet.text.trim());
+        save();
+    }
+
+    function updateSheet() {
+        const sheet = current();
+        sheet.title = title.value;
+        sheet.text = text.value;
+        refreshSelect();
+        save();
+    }
+
+    function closePanel() {
+        stopScroll();
+        panel.hidden = true;
+        document.body.classList.remove("sheets-open");
+        toggle.setAttribute("aria-expanded", "false");
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    }
+
+    toggle.addEventListener("click", function() {
+        if (!panel.hidden) {
+            closePanel();
+            return;
+        }
+        panel.hidden = false;
+        document.body.classList.add("sheets-open");
+        toggle.setAttribute("aria-expanded", "true");
+        loadSheet();
+        toggle.blur();
+    });
+
+    document.getElementById("sheets-close").addEventListener("click", closePanel);
+    document.getElementById("customize-button").addEventListener("click", closePanel);
+    title.addEventListener("input", updateSheet);
+    text.addEventListener("input", updateSheet);
+
+    select.addEventListener("change", function() {
+        activeId = select.value;
+        loadSheet();
+        select.blur();
+    });
+
+    document.getElementById("sheet-new").addEventListener("click", function() {
+        const sheet = makeSheet();
+        sheets.push(sheet);
+        activeId = sheet.id;
+        loadSheet();
+        title.focus();
+    });
+
+    edit.addEventListener("click", function() {
+        updateSheet();
+        setEditing(editor.hidden);
+    });
+
+    document.getElementById("sheet-save").addEventListener("click", function() {
+        updateSheet();
+        setEditing(false);
+    });
+
+    document.getElementById("sheet-delete").addEventListener("click", function() {
+        if (!window.confirm("Delete this sheet?")) return;
+        sheets = sheets.filter(function(sheet) { return sheet.id !== activeId; });
+        if (!sheets.length) sheets.push(makeSheet());
+        activeId = sheets[0].id;
+        loadSheet();
+    });
+
+    document.getElementById("sheet-font-down").addEventListener("click", function() {
+        fontSize = Math.max(12, fontSize - 2);
+        setFont();
+        save();
+        this.blur();
+    });
+
+    document.getElementById("sheet-font-up").addEventListener("click", function() {
+        fontSize = Math.min(36, fontSize + 2);
+        setFont();
+        save();
+        this.blur();
+    });
+
+    scrollButton.addEventListener("click", function() {
+        if (scrolling) {
+            stopScroll();
+        } else if (reader.scrollHeight > reader.clientHeight) {
+            if (reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 1) reader.scrollTop = 0;
+            scrolling = true;
+            scrollButton.textContent = "Ⅱ Pause";
+            scrollButton.setAttribute("aria-pressed", "true");
+            frame = requestAnimationFrame(tick);
+        }
+        this.blur();
+    });
+
+    speed.addEventListener("input", save);
+    speed.addEventListener("change", function() { this.blur(); });
+    document.getElementById("sheet-top").addEventListener("click", function() {
+        stopScroll();
+        reader.scrollTop = 0;
+        this.blur();
+    });
+
+    setFont();
+    refreshSelect();
+})();
+
+(function() {
+    const panel = document.getElementById("sheets-panel");
+    const header = panel.querySelector(".sheets-header");
+    const handle = document.createElement("div");
+    handle.id = "sheet-resize-handle";
+    handle.title = "Resize sheets";
+    panel.appendChild(handle);
+
+    const margin = 8;
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+
+    function bounds() {
+        return { width: window.innerWidth, height: window.innerHeight };
+    }
+
+    function fit() {
+        if (panel.hidden) return;
+        const rect = panel.getBoundingClientRect();
+        const size = bounds();
+        const width = Math.min(rect.width, size.width - margin * 2);
+        const height = Math.min(rect.height, size.height - margin * 2);
+        panel.style.width = width + "px";
+        panel.style.height = height + "px";
+        panel.style.left = clamp(rect.left, margin, size.width - width - margin) + "px";
+        panel.style.top = clamp(rect.top, margin, size.height - height - margin) + "px";
+    }
+
+    function start(event, resizing) {
+        if (event.button !== 0 || (!resizing && event.target.closest("button, select, input, textarea, label"))) return;
+        event.preventDefault();
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        fit();
+        const rect = panel.getBoundingClientRect();
+        const target = event.currentTarget;
+        const pointer = event.pointerId;
+        const x = event.clientX;
+        const y = event.clientY;
+        target.setPointerCapture(pointer);
+
+        function move(e) {
+            if (e.pointerId !== pointer) return;
+            const size = bounds();
+            const dx = e.clientX - x;
+            const dy = e.clientY - y;
+            if (resizing) {
+                const maxWidth = size.width - rect.left - margin;
+                const maxHeight = size.height - rect.top - margin;
+                panel.style.width = clamp(rect.width + dx, Math.min(320, maxWidth), maxWidth) + "px";
+                panel.style.height = clamp(rect.height + dy, Math.min(200, maxHeight), maxHeight) + "px";
+            } else {
+                panel.style.left = clamp(rect.left + dx, margin, size.width - rect.width - margin) + "px";
+                panel.style.top = clamp(rect.top + dy, margin, size.height - rect.height - margin) + "px";
+            }
+        }
+
+        function end(e) {
+            if (e.pointerId !== pointer) return;
+            target.removeEventListener("pointermove", move);
+            target.removeEventListener("pointerup", end);
+            target.removeEventListener("pointercancel", end);
+            target.removeEventListener("lostpointercapture", end);
+            if (target.hasPointerCapture(pointer)) target.releasePointerCapture(pointer);
+        }
+
+        target.addEventListener("pointermove", move);
+        target.addEventListener("pointerup", end);
+        target.addEventListener("pointercancel", end);
+        target.addEventListener("lostpointercapture", end);
+    }
+
+    header.addEventListener("pointerdown", event => start(event, false));
+    handle.addEventListener("pointerdown", event => start(event, true));
+    document.getElementById("sheets-button").addEventListener("click", fit);
+    window.addEventListener("resize", fit);
+})();
